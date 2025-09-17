@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Fraud Detection</title>
+  <style>
+    body {
+      background-image: url('{{ url_for("static", filename="images/login fraud.jpeg") }}');
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+    }
+
+    .login-container {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px 40px;
+      border-radius: 12px;
+      color: white;
+      width: 350px;
+      text-align: center;
+    }
+
+    h1 { font-size: 26px; margin-bottom: 10px; color: #f8f9fa; }
+    h2 { font-size: 20px; margin-bottom: 20px; color: #ffc107; }
+
+    .tab {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .tab div {
+      padding: 10px;
+      border-radius: 6px;
+      background: #333;
+      flex: 1;
+      text-align: center;
+      margin: 0 5px;
+    }
+
+    .tab .active {
+      background: #ffc107;
+      color: #000;
+      font-weight: bold;
+    }
+
+    form input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+    }
+
+    form button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #28a745;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    form button:hover { background: #218838; }
+    .error { color: red; margin-top: 10px; }
+    a.register-link { color: #00bfff; text-decoration: none; display: block; margin-top: 15px; }
+    a.register-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>Transaction Fraud Detection</h1>
+
+    <!-- User Login Form Only -->
+    <form id="user-form" action="{{ url_for('login') }}" method="post">
+      <input type="email" name="email" placeholder="Enter Email" required>
+      <input type="password" name="password" placeholder="Enter Password" required>
+      <button type="submit">Login</button>
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% endif %}
+    </form>
+
+    <a href="{{ url_for('register') }}" class="register-link">New User? Register Here</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900">Transaction History</h1>
+      <p class="text-sm text-gray-500">Recent activity and predictions for your account.</p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:flex items-center gap-2 px-3 py-2 bg-red-50 text-red-700 rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M6.938 4h10.124A2 2 0 0 1 19 6v12a2 2 0 0 1-2.938 1.999H6.938A2 2 0 0 1 4 18V6a2 2 0 0 1 2.938-1.999z"/></svg>
+        <span class="text-sm font-medium">Fraud: <span class="font-bold">{{ fraud_count }}</span></span>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 px-3 py-2 bg-green-50 text-green-700 rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span class="text-sm font-medium">Safe: <span class="font-bold">{{ safe_count }}</span></span>
+      </div>
+
+      <div class="flex items-center border rounded-md overflow-hidden">
+        <input id="historySearch" placeholder="Search by type or amount" class="px-3 py-2 text-sm outline-none" />
+        <button id="exportCsv" class="px-3 py-2 text-sm bg-indigo-600 text-white">Export CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block overflow-hidden rounded-lg border border-gray-200">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Step</th>
+          <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+          <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Prediction</th>
+          <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Probability</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        {% for t in transactions %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-sm text-gray-700">{{ t.created_at }}</td>
+          <td class="px-4 py-3 text-sm text-gray-700">{{ t.step }}</td>
+          <td class="px-4 py-3 text-sm text-gray-700 text-right">₹ {{ "%.2f"|format(t.amount) }}</td>
+          <td class="px-4 py-3 text-sm text-gray-700">{{ t.transaction_type or "N/A" }}</td>
+          <td class="px-4 py-3 text-sm text-center">
+            {% if t.prediction == 1 %}
+              <span class="inline-flex items-center px-2 py-1 rounded-full bg-red-100 text-red-800 text-xs font-semibold">Fraud</span>
+            {% else %}
+              <span class="inline-flex items-center px-2 py-1 rounded-full bg-green-100 text-green-800 text-xs font-semibold">Safe</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-sm text-gray-700 text-right">
+            {{ "%.2f"|format(t.probability * 100) }}%
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td class="px-4 py-6 text-center text-sm text-gray-500" colspan="6">No transactions found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile list view -->
+  <div class="md:hidden grid gap-4">
+    {% for t in transactions %}
+    <div class="p-4 border rounded-lg bg-white shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-sm text-gray-500">{{ t.created_at }}</div>
+          <div class="mt-1 text-base font-medium text-gray-900">₹ {{ "%.2f"|format(t.amount) }}</div>
+          <div class="mt-1 text-sm text-gray-600">Step: {{ t.step }} • {{ t.transaction_type or "N/A" }}</div>
+        </div>
+        <div class="text-right">
+          {% if t.prediction == 1 %}
+            <div class="inline-flex items-center px-2 py-1 rounded-full bg-red-100 text-red-800 text-xs font-semibold mb-2">Fraud</div>
+          {% else %}
+            <div class="inline-flex items-center px-2 py-1 rounded-full bg-green-100 text-green-800 text-xs font-semibold mb-2">Safe</div>
+          {% endif %}
+          <div class="text-sm text-gray-700">{{ "%.2f"|format(t.probability * 100) }}%</div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-sm text-gray-500 border rounded-lg">No transactions found.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  // Basic search filter (client-side) and export placeholder
+  document.getElementById('historySearch')?.addEventListener('input', function(e){
+    const q = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('tbody tr').forEach(row => {
+      const text = row.innerText.toLowerCase();
+      row.style.display = q === '' || text.includes(q) ? '' : 'none';
+    });
+  });
+
+  document.getElementById('exportCsv')?.addEventListener('click', function(){
+    // Navigate to backend export endpoint (implement on server to enable CSV export)
+    window.location.href = '/export-history';
+  });
+</script>
+{% endblock %}
